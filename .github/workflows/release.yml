@@ -1,0 +1,41 @@
+name: Release — Cross-Platform Binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }}
+      - name: Package archive & checksum
+        shell: bash
+        run: |
+          BIN="target/${{ matrix.target }}/release/agent-audit"
+          ARCH="agent-audit-${GITHUB_REF_NAME}-${{ matrix.target }}.tar.gz"
+          tar -czf "$ARCH" -C "target/${{ matrix.target }}/release" agent-audit
+          shasum -a 256 "$ARCH" > "${ARCH}.sha256"
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARCH="agent-audit-${GITHUB_REF_NAME}-${{ matrix.target }}.tar.gz"
+          gh release upload "$GITHUB_REF_NAME" "$ARCH" "${ARCH}.sha256" --clobber
