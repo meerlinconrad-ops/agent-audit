@@ -30,7 +30,11 @@ Developers install third-party MCP servers, agent skills (`SKILL.md`), and local
 ```bash
 cargo install --git https://github.com/meerlinconrad-ops/agent-audit
 
-# Audit current repository (fails with exit code 1 on HIGH/CRITICAL findings)
+# Pre-install audit ANY GitHub Agent Skill Pack or MCP repo before installing it!
+agent-audit github:obra/superpowers
+agent-audit https://github.com/meerlinconrad-ops/otp-verification
+
+# Audit current repository (outputs Trust Score 0-100 + PASS/REVIEW/BLOCK)
 agent-audit .
 
 # Audit repo + check active local AI ports (Ollama, llama-server, n8n, Qdrant, LM Studio)

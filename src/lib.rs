@@ -414,9 +414,58 @@ pub fn json_escape(s: &str) -> String {
     out
 }
 
+/// Computes a 0..=100 security trust score from findings.
+///
+/// Deductions: Critical (-30), High (-15), Medium (-5), Low (-1).
+pub fn compute_security_score(findings: &[Finding]) -> u8 {
+    let mut penalty: u32 = 0;
+    for f in findings {
+        penalty += match f.severity {
+            Severity::Critical => 30,
+            Severity::High => 15,
+            Severity::Medium => 5,
+            Severity::Low => 1,
+        };
+    }
+    100u32.saturating_sub(penalty) as u8
+}
+
+/// Validates and normalizes a remote Git repository target (`https://github.com/owner/repo`
+/// or shorthand `github:owner/repo`). Rejects flag-injection inputs starting with `-`.
+pub fn normalize_remote_repo_url(input: &str) -> Result<Option<String>, String> {
+    let trimmed = input.trim();
+    if let Some(rest) = trimmed.strip_prefix("github:") {
+        let parts: Vec<&str> = rest.trim_matches('/').split('/').collect();
+        if parts.len() != 2
+            || parts.iter().any(|p| {
+                p.is_empty()
+                    || p.starts_with('-')
+                    || !p
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+            })
+        {
+            return Err(format!("Invalid GitHub shorthand: `{trimmed}` (expected `github:owner/repo`)"));
+        }
+        return Ok(Some(format!("https://github.com/{}/{}.git", parts[0], parts[1])));
+    }
+
+    if trimmed.starts_with("https://github.com/") || trimmed.starts_with("https://gitlab.com/") {
+        if trimmed.contains(char::is_whitespace) || trimmed.contains("--") {
+            return Err(format!("Rejected unsafe repository URL: `{trimmed}`"));
+        }
+        return Ok(Some(trimmed.to_string()));
+    }
+
+    Ok(None)
+}
+
 /// Formats findings as clean JSON.
 pub fn format_json(findings: &[Finding]) -> String {
-    let mut out = String::from("{\n  \"tool\": \"agent-audit\",\n  \"findings\": [\n");
+    let score = compute_security_score(findings);
+    let mut out = format!(
+        "{{\n  \"tool\": \"agent-audit\",\n  \"version\": \"0.2.0\",\n  \"score\": {score},\n  \"findings\": [\n"
+    );
     for (i, f) in findings.iter().enumerate() {
         out.push_str(&format!(
             "    {{\"rule_id\":\"{}\",\"severity\":\"{}\",\"category\":\"{}\",\"location\":\"{}\",\"line\":{},\"message\":\"{}\",\"remediation\":\"{}\"}}",

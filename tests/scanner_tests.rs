@@ -1,6 +1,9 @@
 use std::path::Path;
 
-use agent_audit::{format_json, format_sarif, scan_file_content, Severity};
+use agent_audit::{
+    compute_security_score, format_json, format_sarif, normalize_remote_repo_url,
+    scan_file_content, Severity,
+};
 
 #[test]
 fn detects_redacted_secrets_without_leaking_raw_value() {
@@ -64,6 +67,23 @@ fn detects_unpinned_npx_and_wildcard_bind_in_mcp_json() {
 
     let json = format_json(&findings);
     assert!(json.contains("\"tool\": \"agent-audit\""));
+    assert!(json.contains("\"score\": 80"));
+    assert_eq!(compute_security_score(&findings), 80);
     let sarif = format_sarif(&findings);
     assert!(sarif.contains("\"version\": \"2.1.0\""));
+}
+
+#[test]
+fn validates_remote_repo_urls_safely() {
+    assert_eq!(
+        normalize_remote_repo_url("github:obra/superpowers").unwrap(),
+        Some("https://github.com/obra/superpowers.git".to_string())
+    );
+    assert_eq!(
+        normalize_remote_repo_url("https://github.com/meerlinconrad-ops/agent-audit").unwrap(),
+        Some("https://github.com/meerlinconrad-ops/agent-audit".to_string())
+    );
+    assert_eq!(normalize_remote_repo_url("./local-dir").unwrap(), None);
+    assert!(normalize_remote_repo_url("github:--upload-pack/evil").is_err());
+    assert!(normalize_remote_repo_url("https://github.com/a/b --evil").is_err());
 }
