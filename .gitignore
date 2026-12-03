@@ -1,3 +1,5 @@
 /target
+/wasm/target
+agent-audit.sarif
 .DS_Store
 *.log

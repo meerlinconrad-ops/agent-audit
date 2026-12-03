@@ -18,9 +18,11 @@ enum OutputFormat {
     Sarif,
 }
 
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 fn print_usage() {
     eprintln!(
-        "agent-audit 0.2.0 — Pre-install security scanner for AI agents, skills, MCPs & local LLMs\n\
+        "agent-audit {VERSION} — Pre-install security scanner for AI agents, skills, MCPs & local LLMs\n\
          \n\
          USAGE:\n\
            agent-audit [PATH | https://github.com/owner/repo | github:owner/repo] [OPTIONS]\n\
@@ -29,6 +31,7 @@ fn print_usage() {
            --ports             Also probe common local AI ports (11434, 8080, 5678, 6333, 1234)\n\
            --format <fmt>      Output format: text (default), json, sarif\n\
            --fail-on <sev>     Exit code 1 if finding >= severity: low, medium, high (default), critical, none\n\
+           -V, --version       Print version information\n\
            -h, --help          Show this help message"
     );
 }
@@ -72,6 +75,10 @@ fn main() -> ExitCode {
         match arg.as_str() {
             "-h" | "--help" => {
                 print_usage();
+                return ExitCode::SUCCESS;
+            }
+            "-V" | "--version" => {
+                println!("agent-audit {VERSION}");
                 return ExitCode::SUCCESS;
             }
             "--ports" => check_ports = true,
@@ -149,7 +156,7 @@ fn main() -> ExitCode {
                 "PASS"
             };
             println!(
-                "agent-audit 0.2.0: {verdict} | Score: {score}/100 | {} finding(s) in `{target_arg}`",
+                "agent-audit {VERSION}: {verdict} | Score: {score}/100 | {} finding(s) in `{target_arg}`",
                 findings.len()
             );
             if !findings.is_empty() {

@@ -1,10 +1,11 @@
 [package]
 name = "agent-audit"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 description = "Fast, zero-dependency, #![forbid(unsafe_code)] security scanner for AI agents, MCP configs, SKILL.md prompt-injection vectors, leaked secrets, and exposed local LLM ports."
 repository = "https://github.com/meerlinconrad-ops/agent-audit"
+homepage = "https://meerlinconrad-ops.github.io/agent-audit/"
 keywords = ["security", "mcp", "ai-agents", "prompt-injection", "cli"]
 categories = ["command-line-utilities", "development-tools"]
 

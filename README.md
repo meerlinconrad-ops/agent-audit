@@ -1,11 +1,20 @@
 # 🛡️ `agent-audit` — Fast, Zero-Dependency Security Scanner for AI Agents, MCP Configs & Local LLMs
 
 [![CI](https://github.com/meerlinconrad-ops/agent-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/meerlinconrad-ops/agent-audit/actions/workflows/ci.yml)
+[![Live WASM Playground](https://img.shields.io/badge/Live_Demo-60KB_WASM_Playground-38bdf8.svg)](https://meerlinconrad-ops.github.io/agent-audit/)
 [![Rust](https://img.shields.io/badge/Rust-forbid(unsafe__code)-orange.svg)](https://www.rust-lang.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0_(Pure_std)-brightgreen.svg)](Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **A single static Rust binary (`0` external crates, `#![forbid(unsafe_code)]`, runs in < 50 ms) that audits AI agent setups, MCP configurations, `SKILL.md` / `AGENTS.md` / `CLAUDE.md` prompt-injection vectors, leaked secrets, and exposed local LLM ports — with native GitHub Code Scanning SARIF 2.1.0 output.**
+> **A single static Rust binary (`0` external crates, `#![forbid(unsafe_code)]`, runs in < 50 ms) that audits AI agent setups, MCP configurations, `SKILL.md` / `AGENTS.md` / `CLAUDE.md` prompt-injection vectors, leaked secrets, and exposed local LLM ports — with native GitHub Code Scanning SARIF 2.1.0 output, a reusable GitHub Action, and a [100% client-side Rust-to-WASM Browser Playground](https://meerlinconrad-ops.github.io/agent-audit/).**
+
+---
+
+## 🌐 Live Browser Playground (100% Client-Side Rust → WASM)
+
+Audit untrusted `SKILL.md`, `AGENTS.md`, `mcp.json`, or `.env` files directly in your browser without sending a single byte over the network:
+
+👉 **[Launch `agent-audit` Live WASM Playground](https://meerlinconrad-ops.github.io/agent-audit/)**
 
 ---
 
@@ -49,11 +58,20 @@ agent-audit . --format sarif > agent-audit.sarif
 agent-audit . --format json
 ```
 
-## GitHub Actions CI Integration
+## GitHub Actions CI Integration (Reusable Action)
+
+Add `agent-audit` to any repository in 4 lines (downloads verified release binary with SHA-256 check and optional GitHub Code Scanning SARIF upload):
 
 ```yaml
 - name: Audit AI Agent Configs & Skills
-  run: |
-    cargo install --git https://github.com/meerlinconrad-ops/agent-audit
-    agent-audit . --format sarif > agent-audit.sarif
+  uses: meerlinconrad-ops/agent-audit@v0.3.0
+  with:
+    path: "."
+    format: "sarif"
+    fail-on: "high"
+    upload-sarif: "true"
 ```
+
+Check version locally with `agent-audit --version`.
+
+See [SECURITY.md](SECURITY.md) for security invariants and responsible disclosure.

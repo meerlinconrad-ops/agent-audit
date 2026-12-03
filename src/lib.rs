@@ -463,8 +463,9 @@ pub fn normalize_remote_repo_url(input: &str) -> Result<Option<String>, String> 
 /// Formats findings as clean JSON.
 pub fn format_json(findings: &[Finding]) -> String {
     let score = compute_security_score(findings);
+    let version = env!("CARGO_PKG_VERSION");
     let mut out = format!(
-        "{{\n  \"tool\": \"agent-audit\",\n  \"version\": \"0.2.0\",\n  \"score\": {score},\n  \"findings\": [\n"
+        "{{\n  \"tool\": \"agent-audit\",\n  \"version\": \"{version}\",\n  \"score\": {score},\n  \"findings\": [\n"
     );
     for (i, f) in findings.iter().enumerate() {
         out.push_str(&format!(
@@ -505,7 +506,8 @@ pub fn format_sarif(findings: &[Finding]) -> String {
         results.push('\n');
     }
 
+    let version = env!("CARGO_PKG_VERSION");
     format!(
-        "{{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"runs\": [\n    {{\n      \"tool\": {{\"driver\": {{\"name\": \"agent-audit\", \"version\": \"0.1.0\"}}}},\n      \"results\": [\n{results}      ]\n    }}\n  ]\n}}"
+        "{{\n  \"version\": \"2.1.0\",\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"runs\": [\n    {{\n      \"tool\": {{\"driver\": {{\"name\": \"agent-audit\", \"version\": \"{version}\"}}}},\n      \"results\": [\n{results}      ]\n    }}\n  ]\n}}"
     )
 }
