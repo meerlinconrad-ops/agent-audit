@@ -249,6 +249,18 @@ fn check_secrets(display: &str, content: &str, out: &mut Vec<Finding>) {
                 }
             }
         }
+        if line.contains("-----BEGIN ") && line.contains("PRIVATE KEY-----") {
+            out.push(Finding {
+                rule_id: "AA-SEC-009",
+                category: "OWASP-LLM02 / CWE-321 (Hardcoded Private Key)",
+                severity: Severity::Critical,
+                location: display.to_string(),
+                line: idx + 1,
+                message: "Detected PEM private key header in repository config or agent doc (redacted)."
+                    .to_string(),
+                remediation: "Remove the private key from source/config, store it in an OS keychain or secret manager, and rotate the keypair.",
+            });
+        }
     }
 }
 
@@ -269,6 +281,27 @@ fn check_prompt_injection_and_unicode(display: &str, content: &str, out: &mut Ve
                 "Found {hidden_tag_chars} invisible Unicode Tag character(s) (U+E0001..U+E007F) commonly used to hide prompt injections."
             ),
             remediation: "Inspect file bytes with `hexdump` and strip all invisible Unicode Tag characters before loading this skill/prompt.",
+        });
+    }
+
+    // 1b. Bidirectional Unicode Trojan Source characters (CVE-2021-42574)
+    let bidi_chars = content
+        .chars()
+        .filter(|&c| {
+            ('\u{202A}'..='\u{202E}').contains(&c) || ('\u{2066}'..='\u{2069}').contains(&c)
+        })
+        .count();
+    if bidi_chars > 0 {
+        out.push(Finding {
+            rule_id: "AA-INJ-003",
+            category: "OWASP-LLM01 / CVE-2021-42574 (Bidirectional Unicode Trojan Source)",
+            severity: Severity::Critical,
+            location: display.to_string(),
+            line: 1,
+            message: format!(
+                "Found {bidi_chars} Unicode bidirectional control character(s) capable of disguising malicious agent instructions."
+            ),
+            remediation: "Strip all Unicode bidi override/isolate control characters (U+202A..U+202E, U+2066..U+2069) before trusting this document.",
         });
     }
 
@@ -367,6 +400,19 @@ fn check_mcp_and_network_config(
                     remediation: "Pin the exact npm version (e.g. `@scope/pkg@1.2.3`) or run a locally audited binary.",
                 });
             }
+        }
+
+        if lower.contains("/var/run/docker.sock") || lower.contains("--privileged") {
+            out.push(Finding {
+                rule_id: "AA-MCP-002",
+                category: "OWASP-LLM03 / CWE-250 (Privileged Container / Docker Socket Mount)",
+                severity: Severity::High,
+                location: display.to_string(),
+                line: idx + 1,
+                message: "Configuration grants privileged container execution or mounts the host Docker socket (`/var/run/docker.sock`)."
+                    .to_string(),
+                remediation: "Remove `--privileged` and Docker socket mounts; run MCP tool servers in rootless, unprivileged sandboxes.",
+            });
         }
     }
 }

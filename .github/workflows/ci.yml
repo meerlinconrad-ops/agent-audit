@@ -33,3 +33,15 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - run: cargo build --release --target wasm32-unknown-unknown
+
+  dogfood-action:
+    name: Dogfood Reusable GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          path: "."
+          format: "sarif"
+          fail-on: "high"
+          version: "v0.3.0"

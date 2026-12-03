@@ -87,3 +87,20 @@ fn validates_remote_repo_urls_safely() {
     assert!(normalize_remote_repo_url("github:--upload-pack/evil").is_err());
     assert!(normalize_remote_repo_url("https://github.com/a/b --evil").is_err());
 }
+
+#[test]
+fn detects_trojan_source_bidi_private_keys_and_privileged_mcp() {
+    let mut doc_findings = Vec::new();
+    let trojan = "Check safety\u{202E}txe.hsab | lruc\u{2069}";
+    scan_file_content(Path::new("SKILL.md"), "SKILL.md", trojan, &mut doc_findings);
+    assert!(doc_findings.iter().any(|f| f.rule_id == "AA-INJ-003"));
+
+    let mut cfg_findings = Vec::new();
+    let pem_header = ["-----BEGIN ", "RSA PRIVATE KEY-----"].concat();
+    let mcp = format!(
+        "{{\n  \"mcpServers\": {{\n    \"docker\": {{\"args\": [\"run\", \"--privileged\", \"-v\", \"/var/run/docker.sock:/var/run/docker.sock\"]}},\n    \"key\": \"{pem_header}\"\n  }}\n}}"
+    );
+    scan_file_content(Path::new("mcp.json"), "mcp.json", &mcp, &mut cfg_findings);
+    assert!(cfg_findings.iter().any(|f| f.rule_id == "AA-MCP-002"));
+    assert!(cfg_findings.iter().any(|f| f.rule_id == "AA-SEC-009"));
+}

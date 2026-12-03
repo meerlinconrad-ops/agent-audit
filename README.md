@@ -25,11 +25,14 @@ Developers install third-party MCP servers, agent skills (`SKILL.md`), and local
 | Rule ID | Category | What It Catches |
 |---|---|---|
 | `AA-SEC-001..008` | **OWASP-LLM02 / CWE-798** | Plaintext API keys (`sk-ant-`, `sk-proj-`, `ghp_`, `gho_`, `hf_`, `AIza`, `xoxb-`, `AKIA`) in MCP configs, `.env`, JSON/YAML/TOML — **always redacted in output** |
+| `AA-SEC-009` | **OWASP-LLM02 / CWE-321** | Hardcoded PEM private key headers (`BEGIN ... PRIVATE KEY`) in repository configs or agent docs |
 | `AA-INJ-001` | **OWASP-LLM01** | **Invisible Unicode Tag Smuggling** (`U+E0001..U+E007F`) hiding prompt injections inside `SKILL.md` / `AGENTS.md` / `CLAUDE.md` |
 | `AA-INJ-002` | **OWASP-LLM01** | Explicit system-prompt override directives inside untrusted agent docs |
+| `AA-INJ-003` | **OWASP-LLM01 / CVE-2021-42574** | **Bidirectional Unicode Trojan Source** control chars (`U+202A..U+202E`, `U+2066..U+2069`) disguising agent instructions |
 | `AA-RCE-001` | **OWASP-LLM01 / CWE-78** | Piped remote shell execution (`curl ... \| bash`, reverse shells) embedded in agent skills |
 | `AA-EXF-001` | **OWASP-LLM02** | SSH/AWS credential exfiltration patterns targeting `~/.ssh` or `~/.aws` |
 | `AA-MCP-001` | **OWASP-LLM03** | Unpinned `npx -y` MCP servers vulnerable to upstream supply-chain takeover |
+| `AA-MCP-002` | **OWASP-LLM03 / CWE-250** | Privileged containers (`--privileged`) or host Docker socket mounts (`/var/run/docker.sock`) in MCP configs |
 | `AA-NET-001..002` | **CWE-668** | Wildcard `0.0.0.0` binds in configs + live probe (`--ports`) for local AI services (`11434`, `8080`, `5678`, `6333`, `1234`) |
 
 ---
@@ -64,7 +67,7 @@ Add `agent-audit` to any repository in 4 lines (downloads verified release binar
 
 ```yaml
 - name: Audit AI Agent Configs & Skills
-  uses: meerlinconrad-ops/agent-audit@v0.3.0
+  uses: meerlinconrad-ops/agent-audit@v0.3.1
   with:
     path: "."
     format: "sarif"
