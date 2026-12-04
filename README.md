@@ -39,10 +39,15 @@ Developers install third-party MCP servers, agent skills (`SKILL.md`), and local
 
 ## Install & Run
 
-### Option 1: Pre-built Binaries (macOS Apple Silicon & Linux x86_64)
+### Option 1: Homebrew (macOS Apple Silicon & Linux x86_64)
+```bash
+brew install meerlinconrad-ops/tap/agent-audit
+```
+
+### Option 2: Pre-built Binaries (macOS Apple Silicon & Linux x86_64)
 Download the latest archive from [GitHub Releases](https://github.com/meerlinconrad-ops/agent-audit/releases/latest) (includes SHA-256 checksums).
 
-### Option 2: Build from Source (`cargo`)
+### Option 3: Build from Source (`cargo`)
 ```bash
 cargo install --git https://github.com/meerlinconrad-ops/agent-audit
 

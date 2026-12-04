@@ -11,7 +11,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -28,7 +28,7 @@ jobs:
       run:
         working-directory: wasm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -37,11 +37,15 @@ jobs:
   dogfood-action:
     name: Dogfood Reusable GitHub Action
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: ./
         with:
           path: "."
           format: "sarif"
           fail-on: "high"
-          version: "v0.3.0"
+          version: "v0.3.1"
+          upload-sarif: "true"
